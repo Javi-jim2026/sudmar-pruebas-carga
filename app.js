@@ -607,7 +607,12 @@ function generarPDF(){
     doc.text('Nombre / Firma',x+colW/2,boxY+31,{align:'center'});
   });
 
-  const nombreArch=`Reporte_Pruebas_Carga_${(g('reporte')||g('cliente')||'Sudmar').replace(/[^\w\-]/g,'_')}.pdf`;
+  const modeloArchivo=g('modelo').replace(/[^a-zA-Z0-9]/g,'').toUpperCase()||'SIN-MODELO';
+  const numeroReporte=g('reporte').replace(/^#+/,'').trim();
+  const reporteArchivo=numeroReporte?`#${numeroReporte.replace(/[^\w-]/g,'')}`:'#SIN-REPORTE';
+  const serieDigitos=g('serie').replace(/\D/g,'');
+  const serieArchivo=serieDigitos?`S${serieDigitos.slice(-4).padStart(4,'0')}`:'S-SD';
+  const nombreArch=`REP-TEC-PC-BR-${modeloArchivo}-${reporteArchivo}-${serieArchivo}.pdf`;
   const esMovil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   if(esMovil){
     try{
