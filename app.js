@@ -598,6 +598,9 @@ function generarPDF(){
       else {doc.setFont('helvetica','normal');doc.setTextColor(130,130,130);doc.setFontSize(6);doc.text('Nombre del firmante',x+colW/2,boxY+28,{align:'center'});}
       doc.setFont('helvetica','normal');doc.setFontSize(5.7);doc.setTextColor(130,130,130);doc.text('Nombre / Firma',x+colW/2,boxY+31,{align:'center'});
     });
+  } catch(error) {
+    console.error('Error al generar el PDF de pruebas con carga:',error);
+    alert('No fue posible generar el PDF. Tus datos permanecen guardados. Revisa la conexión e inténtalo nuevamente.');
   }
 
   window._firmasGuardadas=data.firmas||{};
