@@ -571,8 +571,8 @@ function generarPDF(){
      const inicio=fila*3;
      const cantidad=Math.min(3,firmasActivas.length-inicio);
      const indice=i-inicio;
-     const colW=(W-8)/cantidad;
-     const x=4+indice*colW;
+     const colW=cantidad===1?(W-8)/3:(W-8)/cantidad;
+     const x=cantidad===1?4+(W-8-colW)/2:4+indice*colW;
      const yh=yS+7+fila*38;
      const boxY=yh+6;
 
