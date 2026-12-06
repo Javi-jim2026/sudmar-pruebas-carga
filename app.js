@@ -548,22 +548,23 @@ function generarPDF(){
   const firmasActivas=FIRMAS.filter(f=>!f.optional || g('firmaEndress')==='si');
   const resultColor=state.dict.final==='APROBADO'?VERDE:state.dict.final==='CORRECCIONES'?ROJO:NEUTRO;
   const finalTxt=state.dict.final==='APROBADO'
-    ? 'RESULTADO FINAL:     [ X ] EQUIPO APROBADO PARA OPERACIÓN        [   ] EQUIPO REQUIERE CORRECCIONES'
+    ? 'EQUIPO APROBADO PARA OPERACIÓN'
     : state.dict.final==='CORRECCIONES'
-    ? 'RESULTADO FINAL:     [   ] EQUIPO APROBADO PARA OPERACIÓN        [ X ] EQUIPO REQUIERE CORRECCIONES'
-    : 'RESULTADO FINAL:     [   ] EQUIPO APROBADO PARA OPERACIÓN        [   ] EQUIPO REQUIERE CORRECCIONES';
+    ? 'EQUIPO REQUIERE CORRECCIONES'
+    : 'RESULTADO PENDIENTE DE VALIDACIÓN';
 
   // Si la segunda hoja ya no tiene espacio suficiente, resultado y firmas pasan limpios a una tercera.
   const filasFirmas=Math.ceil(firmasActivas.length/3);
    const altoFirmas=filasFirmas*38;
-   const requiredH=17+altoFirmas+4;
+   const requiredH=20+altoFirmas+4;
    if(yF+requiredH>H-4){ doc.addPage();encabezado();yF=22; }
 
-   doc.setFillColor(...resultColor); doc.rect(4,yF,W-8,7,'F');
-   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(8);
-   doc.text(finalTxt,W/2,yF+4.6,{align:'center'});
+   // Resultado con mayor jerarquía visual y color semafórico discreto.
+   doc.setFillColor(...resultColor); doc.rect(4,yF,W-8,10,'F');
+   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);
+   doc.text(finalTxt,W/2,yF+6.4,{align:'center'});
 
-   let yS=yF+10;
+   let yS=yF+13;
    bandaTitulo(yS,'FIRMAS DE CONFORMIDAD',AZUL2,4,W-8,8);
    const boxH=32;
    firmasActivas.forEach((f,i)=>{
@@ -590,129 +591,12 @@ function generarPDF(){
        try{const ls=JSON.parse(localStorage.getItem(LS_KEY)||'{}');if(ls.firmas?.[f.k]) sigData=ls.firmas[f.k];}catch(e){}
      }
      if(sigData){ try{doc.addImage(sigData,'PNG',x+4,boxY+2,colW-8,20);}catch(e){} }
-     doc.setDrawColor(150,150,150);doc.setLineWidth(0.2);doc.line(x+8,boxY+24,x+colW-8,boxY+24);
-     doc.setTextColor(80,80,80);doc.setFont('helvetica','normal');doc.setFontSize(7);
-     doc.text(firmaN(f.k),x+colW/2,boxY+28,{align:'center',maxWidth:colW-8});
-     doc.setFontSize(5.7);doc.setTextColor(130,130,130);doc.text('Nombre / Firma',x+colW/2,boxY+31,{align:'center'});
-   });
-
-   const nombreArch=`Reporte_Pruebas_Carga_${(g('reporte')||g('cliente')||'Sudmar').replace(/[^\w\-]/g,'_')}.pdf`;
-  const esMovil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  if(esMovil){
-    try{
-      const blob=doc.output('blob');const url=URL.createObjectURL(blob);
-      const a=document.createElement('a');a.href=url;a.download=nombreArch;document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>window.open(url,'_blank'),300);setTimeout(()=>URL.revokeObjectURL(url),60000);
-    }catch(e){ try{doc.save(nombreArch);}catch(e2){alert('No se pudo generar el PDF: '+(e2.message||e2));} }
-  }else{
-    try{doc.save(nombreArch);}catch(e){alert('No se pudo generar el PDF: '+(e.message||e));}
-  }
- }catch(err){
-   alert('Error al generar el PDF: '+(err?.message||err)+'\n\nTus datos siguen guardados. Intenta de nuevo.');
-   console.error('generarPDF error:',err);
- }
-}
-
-// ============================================================
-//   AUTOGUARDADO (localStorage) · preserva datos y firmas
-// ============================================================
-const LS_KEY = 'sudmar_pruebas_carga_v1';
-let saveTimer = null;
-
-function recolectarEstado(){
-  const data = { campos:{}, segmentos:{}, dict:state.dict, firmas:{} };
-  document.querySelectorAll('input,textarea,select').forEach(el=>{
-    const key = el.id || el.dataset.carga && ('carga:'+el.dataset.carga)
-      || el.dataset.param && ('param:'+el.dataset.param)
-      || el.dataset.check && ('check:'+el.dataset.check)
-      || el.dataset.firma && ('firma:'+el.dataset.firma);
-    if(key) data.campos[key] = el.value;
-  });
-  document.querySelectorAll('[data-seg]').forEach(s=>{ if(s.dataset.val) data.segmentos[s.dataset.seg] = s.dataset.val; });
-  Object.keys(sigPads).forEach(k=>{
-    if(sigPads[k] && !sigPads[k].isEmpty()){
-      try{ data.firmas[k] = sigPads[k].canvas.toDataURL('image/png'); }catch(e){}
-    }
-  });
-  return data;
-}
-
-function guardar(){
-  try{
-    localStorage.setItem(LS_KEY, JSON.stringify(recolectarEstado()));
-    mostrarGuardado();
-  }catch(e){}
-}
-function mostrarGuardado(){
-  let ind=document.getElementById('saveInd');
-  if(!ind){
-    ind=document.createElement('div');
-    ind.id='saveInd';
-    ind.style.cssText='position:fixed;bottom:96px;right:16px;background:#2e7d32;color:#fff;font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;z-index:70;opacity:0;transition:opacity .3s;box-shadow:0 2px 6px rgba(0,0,0,.2)';
-    ind.textContent='✓ Guardado';
-    document.body.appendChild(ind);
-  }
-  ind.style.opacity='1';
-  clearTimeout(ind._t);
-  ind._t=setTimeout(()=>{ind.style.opacity='0';},1200);
-}
-function guardarDebounced(){
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(guardar, 400);
-}
-
-function restaurar(){
-  let raw;
-  try{ raw = localStorage.getItem(LS_KEY); }catch(e){ return; }
-  if(!raw) return;
-  let data; try{ data = JSON.parse(raw); }catch(e){ return; }
-
-  const legacyCarga={0:'c0',1:'c25',2:'c50',3:'c75',4:'c90',5:'c100',7:'ret75',8:'ret50',9:'ret25',10:'final0'};
-  const legacyParam={0:'rpm',2:'batt',3:'oilpress',4:'coolanttemp',9:'chargev'};
-
-  Object.entries(data.campos||{}).forEach(([key,value])=>{
-    let el=null;
-    if(key.startsWith('carga:')){
-      const rawKey=key.slice(6);
-      el=document.querySelector(`[data-carga="${rawKey}"]`);
-      if(!el){
-        const m=rawKey.match(/^(\d+)-(.+)$/);
-        if(m && legacyCarga[m[1]]!==undefined) el=document.querySelector(`[data-carga="${legacyCarga[m[1]]}-${m[2]}"]`);
-      }
-    }else if(key.startsWith('param:')){
-      const rawKey=key.slice(6);
-      el=document.querySelector(`[data-param="${rawKey}"]`);
-      if(!el){
-        const m=rawKey.match(/^(\d+)-(\d+)$/);
-        if(m && legacyParam[m[1]]) el=document.querySelector(`[data-param="${legacyParam[m[1]]}-${m[2]}"]`);
-        else if(m && m[2]==='1' && m[1]==='6') el=document.querySelector('[data-check="fuel-v"]');
-        else if(m && m[2]==='1' && m[1]==='7') el=document.querySelector('[data-check="coolant-v"]');
-        else if(m && m[2]==='1' && m[1]==='8') el=document.querySelector('[data-check="oil-v"]');
-      }
-    }else if(key.startsWith('check:')) el=document.querySelector(`[data-check="${key.slice(6)}"]`);
-    else if(key.startsWith('firma:')) el=document.querySelector(`[data-firma="${key.slice(6)}"]`);
-    else el=document.getElementById(key);
-    if(el) el.value=value;
-  });
-
-  Object.entries(data.segmentos||{}).forEach(([seg,value])=>{
-    const cont=document.querySelector(`[data-seg="${seg}"]`);
-    if(cont){
-      cont.dataset.val=value;
-      const btn=[...cont.querySelectorAll('button')].find(b=>b.dataset.v===value);
-      if(btn) btn.className=segClass(value);
-    }
-  });
-
-  if(data.dict){
-    state.dict=Object.assign(state.dict,data.dict);
-    Object.entries(data.dict).forEach(([k,value])=>{
-      if(!value) return;
-      const parent=document.querySelector(`.dictamen[data-dict="${k}"]`);
-      if(parent){
-        const btn=[...parent.querySelectorAll('button')].find(b=>b.dataset.v===value);
-        if(btn) btn.className=(value==='APROBADO')?'ok':'no';
-      }
+      doc.setDrawColor(150,150,150);doc.setLineWidth(0.2);doc.line(x+8,boxY+24,x+colW-8,boxY+24);
+      const nombreFirmante=(firmaN(f.k)||'').trim();
+      doc.setTextColor(55,65,81);doc.setFont('helvetica','bold');doc.setFontSize(7);
+      if(nombreFirmante) doc.text(nombreFirmante,x+colW/2,boxY+28,{align:'center',maxWidth:colW-8});
+      else {doc.setFont('helvetica','normal');doc.setTextColor(130,130,130);doc.setFontSize(6);doc.text('Nombre del firmante',x+colW/2,boxY+28,{align:'center'});}
+      doc.setFont('helvetica','normal');doc.setFontSize(5.7);doc.setTextColor(130,130,130);doc.text('Nombre / Firma',x+colW/2,boxY+31,{align:'center'});
     });
   }
 
