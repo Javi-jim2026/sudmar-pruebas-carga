@@ -247,13 +247,16 @@
     <div class="card">
       <h2 class="sec">Firmas de Conformidad</h2>
       <div class="firma-option">
-        <label>¿Participa un representante de marca Endress?</label>
-        <select id="firmaEndress">
-          <option value="">Seleccionar</option>
-          <option value="no">No · no se agrega una firma de Endress</option>
-          <option value="si">Sí · agregar firma del representante Endress</option>
+        <label>Selecciona la combinación de firmas que corresponde</label>
+        <select id="esquemaFirmas">
+          <option value="">Seleccionar combinación</option>
+          <option value="especialista_cliente">Técnico Especialista + Representante del Cliente</option>
+          <option value="especialista_endress_cliente">Técnico Especialista + Representante de Endress + Representante del Cliente</option>
+          <option value="especialista_jefe_cliente">Técnico Especialista + Ingeniero Jefe de Operaciones + Representante del Cliente</option>
+          <option value="responsable_jefe">Técnico Responsable + Ingeniero Jefe de Operaciones</option>
+          <option value="solo_jefe">Solo Ingeniero Jefe de Operaciones</option>
         </select>
-        <div class="hint">La firma de Endress se incluye únicamente cuando participa en la prueba.</div>
+        <div class="hint">En pantalla y en el PDF aparecerán únicamente los campos de nombre y firma de los participantes seleccionados.</div>
       </div>
       <div id="firmas" class="firmas-grid"></div>
     </div>
