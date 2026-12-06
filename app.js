@@ -236,7 +236,11 @@ function updateFirmaVisibility(){
     if(box) box.style.display = visible ? 'block' : 'none';
     if(visible) setTimeout(()=>sigPads[f.k]?.ensureSize?.(), 60);
   });
-  if(cont) cont.style.gridTemplateColumns = activas.length===1 ? 'minmax(0,1fr)' : '';
+  if(cont){
+    cont.classList.toggle('two', activas.length===2);
+    cont.classList.toggle('three', activas.length===3);
+    cont.style.gridTemplateColumns = activas.length===1 ? 'minmax(0,1fr)' : '';
+  }
 }
 
 function segClass(v){
