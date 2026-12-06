@@ -52,12 +52,20 @@ const ALARMAS = [
 ];
 
 const FIRMAS = [
-  {k:"comisionador", t:"Técnico Responsable de Pruebas · Sudmar"},
+  {k:"especialista", t:"Técnico Especialista"},
   {k:"cliente", t:"Representante del Cliente"},
-  {k:"endress", t:"Representante de Endress", optional:true},
-  {k:"almacen", t:"Ingeniero Técnico Especialista de Almacén"},
+  {k:"endress", t:"Representante de Endress"},
   {k:"operaciones", t:"Ingeniero Jefe de Operaciones"},
+  {k:"comisionador", t:"Técnico Responsable"},
 ];
+
+const COMBINACIONES_FIRMAS = {
+  especialista_cliente: ["especialista","cliente"],
+  especialista_endress_cliente: ["especialista","endress","cliente"],
+  especialista_jefe_cliente: ["especialista","operaciones","cliente"],
+  responsable_jefe: ["comisionador","operaciones"],
+  solo_jefe: ["operaciones"]
+};
 
 // ---------- ESTADO ----------
 let current = 0;
@@ -219,12 +227,16 @@ function initSig(key){
 function clearSig(key){ if(sigPads[key]) sigPads[key].clear(); }
 
 function updateFirmaVisibility(){
-  const incluir = (document.getElementById('firmaEndress')?.value||'no') === 'si';
-  const box = document.querySelector('[data-firma-box="endress"]');
+  const seleccion = document.getElementById('esquemaFirmas')?.value || '';
+  const activas = COMBINACIONES_FIRMAS[seleccion] || [];
   const cont = document.getElementById('firmas');
-  if(box) box.style.display = incluir ? 'block' : 'none';
-  if(cont) cont.classList.toggle('three', incluir);
-  if(incluir) setTimeout(()=>sigPads.endress?.ensureSize?.(), 60);
+  FIRMAS.forEach(f=>{
+    const box = document.querySelector(`[data-firma-box="${f.k}"]`);
+    const visible = activas.includes(f.k);
+    if(box) box.style.display = visible ? 'block' : 'none';
+    if(visible) setTimeout(()=>sigPads[f.k]?.ensureSize?.(), 60);
+  });
+  if(cont) cont.style.gridTemplateColumns = activas.length===1 ? 'minmax(0,1fr)' : '';
 }
 
 function segClass(v){
@@ -406,10 +418,10 @@ const firmaN = k => val(`[data-firma="${k}-nombre"]`);
 // ============================================================
 function generarPDF(){
  try{
-  if(!g('firmaEndress')){
-    alert('Antes de generar el PDF indica si participa un representante de marca Endress.');
+  if(!g('esquemaFirmas')){
+    alert('Selecciona la combinación de firmas que corresponde antes de generar el PDF.');
     showStep(STEPS.length-1);
-    setTimeout(()=>document.getElementById('firmaEndress')?.focus(),150);
+    setTimeout(()=>document.getElementById('esquemaFirmas')?.focus(),150);
     return;
   }
   if(!window.jspdf || !window.jspdf.jsPDF){
@@ -545,7 +557,8 @@ function generarPDF(){
   const alarmEnd=doc.lastAutoTable.finalY;
 
   let yF=alarmEnd+4;
-  const firmasActivas=FIRMAS.filter(f=>!f.optional || g('firmaEndress')==='si');
+  const clavesFirmasActivas=COMBINACIONES_FIRMAS[g('esquemaFirmas')] || [];
+  const firmasActivas=FIRMAS.filter(f=>clavesFirmasActivas.includes(f.k));
   const resultColor=state.dict.final==='APROBADO'?VERDE:state.dict.final==='CORRECCIONES'?ROJO:NEUTRO;
   const finalTxt=state.dict.final==='APROBADO'
     ? 'RESULTADO FINAL:     [ X ] EQUIPO APROBADO PARA OPERACIÓN        [   ] EQUIPO REQUIERE CORRECCIONES'
@@ -765,7 +778,7 @@ buildAlarmas();
 buildFirmas();
 setupHelp();
 document.querySelectorAll('.pstep').forEach(p=>p.addEventListener('click',()=>showStep(+p.dataset.p)));
-document.getElementById('firmaEndress')?.addEventListener('change',()=>{updateFirmaVisibility();guardarDebounced();});
+document.getElementById('esquemaFirmas')?.addEventListener('change',()=>{updateFirmaVisibility();guardarDebounced();});
 restaurar();
 engancharGuardadoFirmas();
 showStep(0);
