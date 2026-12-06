@@ -17,6 +17,7 @@ const CARGA_ROWS = [
   {k:"ret50", c:"RETORNO 50% CARGA", t:""},
   {k:"ret25", c:"RETORNO 25% CARGA", t:""},
   {k:"final0", c:"SIN CARGA FINAL (0%)", t:""},
+  {k:"sudita80", c:"CARGA SÚBITA 80%", t:""},
 ];
 
 const PARAMS = [
