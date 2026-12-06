@@ -482,7 +482,7 @@ function generarPDF(){
   doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(7.3);
   doc.text('PRUEBAS CON CARGA – BANCO RESISTIVO (FP≈1)  |  Registrar valores y tiempos reales · Límites según fabricante / criterio aprobado', W/2, y+4, {align:'center'});
 
-  const cargaHead = [['CONDICIÓN DE PRUEBA','TIEMPO\nREAL (s)','VOLTAJE\nL-L (V)','CORR.\nL1 (A)','CORR.\nL2 (A)','CORR.\nL3 (A)','POTENCIA\n(kW)','FREC.\n(Hz)','OBSERVACIONES']];
+  const cargaHead = [['CONDICIÓN DE PRUEBA','T. RECUPERACIÓN\n(s)','VOLTAJE\nL-L (V)','CORR.\nL1 (A)','CORR.\nL2 (A)','CORR.\nL3 (A)','POTENCIA\n(kW)','FREC.\n(Hz)','OBSERVACIONES']];
   const cargaBody = CARGA_ROWS.map(r=>[
     r.c, cargaV(`${r.k}-t`), cargaV(`${r.k}-v`), cargaV(`${r.k}-l1`), cargaV(`${r.k}-l2`), cargaV(`${r.k}-l3`),
     cargaV(`${r.k}-kw`), cargaV(`${r.k}-hz`), cargaV(`${r.k}-obs`)
