@@ -52,9 +52,11 @@ const ALARMAS = [
 ];
 
 const FIRMAS = [
-  {k:"comisionador", t:"Técnico Sudmar / Endress"},
+  {k:"comisionador", t:"Técnico Responsable de Pruebas · Sudmar"},
   {k:"cliente", t:"Representante del Cliente"},
-  {k:"endress", t:"Representante de Marca Endress", optional:true},
+  {k:"endress", t:"Representante de Endress", optional:true},
+  {k:"almacen", t:"Ingeniero Técnico Especialista de Almacén"},
+  {k:"operaciones", t:"Ingeniero Jefe de Operaciones"},
 ];
 
 // ---------- ESTADO ----------
@@ -300,8 +302,8 @@ const HELP = {
     body:`
       <div class="help-item"><b>Aprobado.</b> El resultado se mostrará en verde.</div>
       <div class="help-item"><b>Requiere correcciones / Rechazado.</b> El resultado se mostrará en rojo.</div>
-      <div class="help-item"><b>Firmas base.</b> El formato solicita técnico Sudmar y representante del cliente.</div>
-      <div class="help-item"><b>Representante Endress.</b> La tercera firma se activa únicamente cuando un representante de marca participa en la prueba.</div>
+      <div class="help-item"><b>Firmas de conformidad.</b> El reporte incluye al técnico responsable, representante del cliente, ingeniero técnico especialista de almacén e ingeniero jefe de operaciones.</div>
+      <div class="help-item"><b>Representante Endress.</b> La firma adicional se incluye únicamente cuando se indica que un representante Endress participa en la prueba.</div>
     `
   }
 };
@@ -552,44 +554,49 @@ function generarPDF(){
     : 'RESULTADO FINAL:     [   ] EQUIPO APROBADO PARA OPERACIÓN        [   ] EQUIPO REQUIERE CORRECCIONES';
 
   // Si la segunda hoja ya no tiene espacio suficiente, resultado y firmas pasan limpios a una tercera.
-  const requiredH=53;
-  if(yF+requiredH>H-4){ doc.addPage();encabezado();yF=22; }
+  const filasFirmas=Math.ceil(firmasActivas.length/3);
+   const altoFirmas=filasFirmas*38;
+   const requiredH=17+altoFirmas+4;
+   if(yF+requiredH>H-4){ doc.addPage();encabezado();yF=22; }
 
-  doc.setFillColor(...resultColor); doc.rect(4,yF,W-8,7,'F');
-  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(8);
-  doc.text(finalTxt,W/2,yF+4.6,{align:'center'});
+   doc.setFillColor(...resultColor); doc.rect(4,yF,W-8,7,'F');
+   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(8);
+   doc.text(finalTxt,W/2,yF+4.6,{align:'center'});
 
-  let yS=yF+10;
-  bandaTitulo(yS,'FIRMAS DE CONFORMIDAD',AZUL2,4,W-8,8);
-  const colW=(W-8)/firmasActivas.length;
-  const yh=yS+7;
-  firmasActivas.forEach((f,i)=>{
-    const x=4+i*colW;
-    doc.setFillColor(...GRIS);doc.rect(x,yh,colW,6,'F');
-    doc.setDrawColor(217,222,230);doc.rect(x,yh,colW,6);
-    doc.setTextColor(...AZUL);doc.setFont('helvetica','bold');doc.setFontSize(6.5);
-    doc.text(f.t.toUpperCase(),x+colW/2,yh+4,{align:'center'});
-  });
+   let yS=yF+10;
+   bandaTitulo(yS,'FIRMAS DE CONFORMIDAD',AZUL2,4,W-8,8);
+   const boxH=32;
+   firmasActivas.forEach((f,i)=>{
+     const fila=Math.floor(i/3);
+     const inicio=fila*3;
+     const cantidad=Math.min(3,firmasActivas.length-inicio);
+     const indice=i-inicio;
+     const colW=(W-8)/cantidad;
+     const x=4+indice*colW;
+     const yh=yS+7+fila*38;
+     const boxY=yh+6;
 
-  const boxY=yh+6, boxH=32;
-  firmasActivas.forEach((f,i)=>{
-    const x=4+i*colW;
-    doc.setDrawColor(217,222,230);doc.rect(x,boxY,colW,boxH);
-    let sigData=null;
-    const pad=sigPads[f.k];
-    if(pad && !pad.isEmpty()){ try{sigData=pad.canvas.toDataURL('image/png');}catch(e){} }
-    if(!sigData && window._firmasGuardadas?.[f.k]) sigData=window._firmasGuardadas[f.k];
-    if(!sigData){
-      try{const ls=JSON.parse(localStorage.getItem(LS_KEY)||'{}');if(ls.firmas?.[f.k]) sigData=ls.firmas[f.k];}catch(e){}
-    }
-    if(sigData){ try{doc.addImage(sigData,'PNG',x+4,boxY+2,colW-8,20);}catch(e){} }
-    doc.setDrawColor(150,150,150);doc.setLineWidth(0.2);doc.line(x+8,boxY+24,x+colW-8,boxY+24);
-    doc.setTextColor(80,80,80);doc.setFont('helvetica','normal');doc.setFontSize(7);
-    doc.text(firmaN(f.k),x+colW/2,boxY+28,{align:'center'});
-    doc.setFontSize(5.7);doc.setTextColor(130,130,130);doc.text('Nombre / Firma',x+colW/2,boxY+31,{align:'center'});
-  });
+     doc.setFillColor(...GRIS);doc.rect(x,yh,colW,6,'F');
+     doc.setDrawColor(217,222,230);doc.rect(x,yh,colW,6);
+     doc.setTextColor(...AZUL);doc.setFont('helvetica','bold');doc.setFontSize(6.5);
+     doc.text(f.t.toUpperCase(),x+colW/2,yh+4,{align:'center',maxWidth:colW-4});
 
-  const nombreArch=`Reporte_Pruebas_Carga_${(g('reporte')||g('cliente')||'Sudmar').replace(/[^\w\-]/g,'_')}.pdf`;
+     doc.setDrawColor(217,222,230);doc.rect(x,boxY,colW,boxH);
+     let sigData=null;
+     const pad=sigPads[f.k];
+     if(pad && !pad.isEmpty()){ try{sigData=pad.canvas.toDataURL('image/png');}catch(e){} }
+     if(!sigData && window._firmasGuardadas?.[f.k]) sigData=window._firmasGuardadas[f.k];
+     if(!sigData){
+       try{const ls=JSON.parse(localStorage.getItem(LS_KEY)||'{}');if(ls.firmas?.[f.k]) sigData=ls.firmas[f.k];}catch(e){}
+     }
+     if(sigData){ try{doc.addImage(sigData,'PNG',x+4,boxY+2,colW-8,20);}catch(e){} }
+     doc.setDrawColor(150,150,150);doc.setLineWidth(0.2);doc.line(x+8,boxY+24,x+colW-8,boxY+24);
+     doc.setTextColor(80,80,80);doc.setFont('helvetica','normal');doc.setFontSize(7);
+     doc.text(firmaN(f.k),x+colW/2,boxY+28,{align:'center',maxWidth:colW-8});
+     doc.setFontSize(5.7);doc.setTextColor(130,130,130);doc.text('Nombre / Firma',x+colW/2,boxY+31,{align:'center'});
+   });
+
+   const nombreArch=`Reporte_Pruebas_Carga_${(g('reporte')||g('cliente')||'Sudmar').replace(/[^\w\-]/g,'_')}.pdf`;
   const esMovil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   if(esMovil){
     try{
