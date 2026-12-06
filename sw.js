@@ -1,4 +1,4 @@
-const CACHE='sudmar-carga-offline-v4';
+const CACHE='sudmar-carga-offline-v5';
 const BASE='/sudmar-pruebas-carga/';
 const CORE=[BASE,BASE+'index.html',BASE+'app.js',BASE+'logos.js',BASE+'manifest.json'];
 const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
