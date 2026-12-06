@@ -247,13 +247,13 @@
     <div class="card">
       <h2 class="sec">Firmas de Conformidad</h2>
       <div class="firma-option">
-        <label>¿Participa un representante de Endress?</label>
+        <label>¿Participa un representante de marca Endress?</label>
         <select id="firmaEndress">
           <option value="">Seleccionar</option>
           <option value="no">No · no se agrega una firma de Endress</option>
-          <option value="si">Sí · incluir firma del representante Endress</option>
+          <option value="si">Sí · agregar firma del representante Endress</option>
         </select>
-        <div class="hint">La firma de Endress se agrega únicamente cuando participa en la prueba.</div>
+        <div class="hint">La firma de Endress se incluye únicamente cuando participa en la prueba.</div>
       </div>
       <div id="firmas" class="firmas-grid"></div>
     </div>
@@ -266,9 +266,9 @@
 </div>
 
 <script src="logos.js"></script>
-<script src="app.js?v=20261205-firmas"></script>
+<script src="app.js?v=20261206-depurado"></script>
 <script>
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=20261205-firmas').catch(error=>console.warn('Offline no disponible:',error)));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=20261206-depurado').catch(error=>console.warn('Offline no disponible:',error)));
 </script>
 </body>
 </html>
