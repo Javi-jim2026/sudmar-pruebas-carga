@@ -144,7 +144,7 @@ function buildFirmas(){
   f.innerHTML = FIRMAS.map(fa=>`
     <div class="firma-box" data-firma-box="${fa.k}"${fa.optional?' style="display:none"':''}>
       <div class="ftit">${fa.t}</div>
-      <input placeholder="Nombre" data-firma="${fa.k}-nombre" style="margin-bottom:6px">
+      <input placeholder="Nombre completo" data-firma="${fa.k}-nombre" style="margin-bottom:6px">
       <canvas class="sig" data-sig="${fa.k}"></canvas>
       <div class="fbtns"><button onclick="clearSig('${fa.k}')">Borrar firma</button></div>
     </div>`).join('');
