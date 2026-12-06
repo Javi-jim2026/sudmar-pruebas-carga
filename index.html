@@ -98,7 +98,7 @@
   .check-row input,.check-row select{padding:8px;font-size:12px}
   .firma-option{padding:12px;background:#f7f9fc;border:1px solid var(--bord);border-radius:8px;margin-bottom:14px}
   .firma-option label{margin-top:0}
-  .firmas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .firmas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .firmas-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
   .firma-box{border:1px solid #e2e7ee;border-radius:10px;padding:12px;margin-bottom:0;background:#fff}
   .guide-box{margin:10px 0 14px;border:1px solid #c9d5e5;border-radius:10px;background:#f8faff;overflow:hidden}
@@ -247,13 +247,13 @@
     <div class="card">
       <h2 class="sec">Firmas de Conformidad</h2>
       <div class="firma-option">
-        <label>¿Participa un representante de marca Endress?</label>
+        <label>¿Participa un representante de Endress?</label>
         <select id="firmaEndress">
           <option value="">Seleccionar</option>
-          <option value="no">No · firmarán técnico Sudmar y cliente</option>
-          <option value="si">Sí · agregar firma del representante Endress</option>
+          <option value="no">No · no se agrega una firma de Endress</option>
+          <option value="si">Sí · incluir firma del representante Endress</option>
         </select>
-        <div class="hint">La tercera firma solo se incluye cuando el representante de marca está presente en la prueba.</div>
+        <div class="hint">La firma de Endress se agrega únicamente cuando participa en la prueba.</div>
       </div>
       <div id="firmas" class="firmas-grid"></div>
     </div>
